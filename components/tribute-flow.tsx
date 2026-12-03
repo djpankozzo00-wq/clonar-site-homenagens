@@ -25,13 +25,34 @@ export function TributeFlow() {
   const [photoUrl, setPhotoUrl] = useState('')
   const [error, setError] = useState('')
   const [plan, setPlan] = useState(plans[0])
+  const [whatsapp, setWhatsapp] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [copied, setCopied] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const changeStep = (next: number) => { setStep(next); setError(''); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   const selectPhoto = (file?: File) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) { setError('Escolha um arquivo de imagem.'); return }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setError('Escolha uma imagem JPG, PNG ou WebP.'); return }
+    if (file.size > 4_000_000) { setError('A foto deve ter no máximo 4 MB.'); return }
     if (photoUrl) URL.revokeObjectURL(photoUrl)
     setPhoto(file); setPhotoUrl(URL.createObjectURL(file)); setError('')
+  }
+  const submitOrder = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!photo || submitting) return
+    setSubmitting(true); setError('')
+    try {
+      const data = new FormData()
+      data.set('whatsapp', whatsapp); data.set('relationship', person.label); data.set('plan', plan.name); data.set('photo', photo)
+      const response = await fetch('/api/orders', { method: 'POST', body: data })
+      const result = await response.json()
+      if (!response.ok) { setError(result.error || 'Não foi possível salvar seu pedido.'); return }
+      setSaved(true)
+    } catch { setError('Não foi possível enviar seu pedido. Tente novamente.') } finally { setSubmitting(false) }
+  }
+  const copyPix = async () => {
+    try { await navigator.clipboard.writeText(pixCode); setCopied(true) } catch { setError('Não foi possível copiar. Selecione o código abaixo e copie manualmente.') }
   }
   return <main className="flow-main">
     {step === 0 && <>
@@ -48,7 +69,7 @@ export function TributeFlow() {
       <div className="upload-card">
         {photoUrl ? <img className="photo-preview" src={photoUrl} alt="Foto selecionada para a homenagem" /> : <ImagePlus className="upload-icon" size={36} />}
         <p>A foto pode ser de corpo inteiro, da cintura para cima ou junto com outra pessoa; o importante é que o rosto esteja visível.</p>
-        <input ref={fileInput} type="file" accept="image/*" aria-label="Escolher foto da galeria" className="sr-only" onChange={event => selectPhoto(event.target.files?.[0])} />
+        <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto da galeria" className="sr-only" onChange={event => selectPhoto(event.target.files?.[0])} />
         <button className="upload-button" onClick={() => fileInput.current?.click()}><strong>{photo ? 'Trocar foto da galeria' : 'Enviar foto da galeria'}</strong><small>{photo ? photo.name : 'Toque para selecionar uma imagem'}</small></button>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
@@ -73,11 +94,9 @@ export function TributeFlow() {
       <div className="eyebrow">PAGAMENTO VIA PIX</div>
       <h1 className="plans-heading">Sua homenagem especial</h1>
       <div className="payment-card"><h2>{plan.name}</h2><p>Valor da homenagem</p><div className="price">{plan.price}</div>
-        <div className="notice" role="status"><strong>Pagamento ainda não disponível</strong><p>Esta é uma prévia. A foto e o pedido ainda não são enviados, e o pagamento não é confirmado automaticamente. Não faça o pagamento até que o recebimento dos pedidos seja configurado.</p></div>
-        <label htmlFor="pix-code">Código Pix informado</label><textarea id="pix-code" readOnly value={pixCode} rows={4} />
-        <p className="pix-note">O código não contém valor. O valor deverá ser informado no aplicativo do banco quando o pagamento estiver disponível.</p>
+        {!saved ? <form onSubmit={submitOrder}><p>Informe seu WhatsApp para entrarmos em contato e enviar sua homenagem.</p><label htmlFor="whatsapp">WhatsApp com DDD</label><input id="whatsapp" type="tel" autoComplete="tel" inputMode="tel" placeholder="(00) 00000-0000" required value={whatsapp} onChange={event => setWhatsapp(event.target.value)} /><p className="pix-note">Sua foto e seu contato serão enviados junto com o pedido.</p>{error && <p className="error" role="alert">{error}</p>}<button className="next-button" disabled={submitting}>{submitting ? 'Enviando pedido...' : 'Continuar para o Pix'}</button></form> : <><div className="notice" role="status"><strong>Pedido enviado!</strong><p>Agora copie o código e pague pelo aplicativo do seu banco. O pagamento será conferido manualmente.</p></div><label htmlFor="pix-code">Pix copia e cola</label><textarea id="pix-code" readOnly value={pixCode} rows={4} /><button className="next-button" onClick={copyPix}>{copied ? 'Código copiado!' : 'Copiar código Pix'}</button>{error && <p className="error" role="alert">{error}</p>}<p className="pix-note">O código não contém valor. Informe {plan.price} no aplicativo do banco e confira o destinatário antes de pagar.</p></>}
       </div>
-      <button className="back-button full" onClick={() => changeStep(2)}>Voltar às homenagens</button>
+      {!saved && <button className="back-button full" onClick={() => changeStep(2)}>Voltar às homenagens</button>}
     </>}
     <footer className="flow-footer"><Link href="/">Voltar ao início</Link></footer>
   </main>
