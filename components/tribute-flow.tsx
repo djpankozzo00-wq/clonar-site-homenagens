@@ -34,7 +34,6 @@ export function TributeFlow() {
   const selectPhoto = (file?: File) => {
     if (!file) return
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setError('Escolha uma imagem JPG, PNG ou WebP.'); return }
-    if (file.size > 4_000_000) { setError('A foto deve ter no máximo 4 MB.'); return }
     if (photoUrl) URL.revokeObjectURL(photoUrl)
     setPhoto(file); setPhotoUrl(URL.createObjectURL(file)); setError('')
   }
