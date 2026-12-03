@@ -80,6 +80,7 @@ export function TributeFlow() {
       <h1 className="plans-heading">Escolha como deseja eternizar essa lembrança especial.</h1>
       <div className="plans">{plans.map((item, index) => <article className="plan-card" key={item.name}>
         <video className="plan-video" controls playsInline preload="metadata" aria-label={`Demonstração da ${item.name}`} src={item.video} />
+        <a className="download-button" href={item.video} download={`${index === 0 ? 'homenagem-simples' : 'homenagem-especial'}.mp4`}>Baixar vídeo de exemplo</a>
         <h2>{item.name}</h2><p>{item.description}</p>
         {index === 1 && <p className="gift"><strong>Brinde especial:</strong> Na compra da sua homenagem, você recebe uma foto digital exclusiva!</p>}
         <div className="old-price">De {item.oldPrice}</div><div className="price">Por {item.price}</div>
@@ -87,7 +88,8 @@ export function TributeFlow() {
       </article>)}</div>
       <div className="story"><p>Imagina a paz de saber que a pessoa que você tanto amou agora está sendo recebida com amor e carinho?</p><p>É exatamente esse sentimento que essa homenagem transmite.</p><p>Uma imagem que conforta, que traz fé e que você vai querer guardar para sempre.</p></div>
       <img className="how-image" src="/assets/how-it-works.png" alt="Como funciona: homenagem simples em 4 passos" />
-      <section className="reviews"><h2>Depoimentos</h2><p>Deslize para o lado para ver as mensagens de quem já recebeu sua homenagem.</p><div className="review-list">{[1,2,3,4].map(n => <img key={n} src={`/assets/review-${n}.jpeg`} alt={`Depoimento de cliente ${n}`} />)}</div></section>
+      <a className="download-button media-download" href="/assets/how-it-works.png" download="como-funciona-homenagem.png">Baixar imagem explicativa</a>
+      <section className="reviews"><h2>Depoimentos</h2><p>Deslize para o lado para ver as mensagens de quem já recebeu sua homenagem.</p><div className="review-list">{[1,2,3,4].map(n => <div className="review-item" key={n}><img src={`/assets/review-${n}.jpeg`} alt={`Depoimento de cliente ${n}`} /><a className="download-button" href={`/assets/review-${n}.jpeg`} download={`depoimento-cliente-${n}.jpeg`}>Baixar imagem</a></div>)}</div></section>
       <button className="back-button full" onClick={() => changeStep(1)}>Voltar</button>
     </>}
     {step === 3 && <>
