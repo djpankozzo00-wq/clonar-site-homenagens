@@ -8,16 +8,18 @@ const relationships = ['Minha mãe', 'Meu pai', 'Meu companheiro ou companheira'
 
 export async function POST(request: Request) {
   const ownerEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
-  if (!ownerEmail || !process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length < 12) return NextResponse.json({ error: 'Os pedidos ainda não estão disponíveis. Tente novamente mais tarde.' }, { status: 503 })
+  // ADMIN_PASSWORD is used nowhere in order creation: admin access is handled by Better Auth.
+  // Requiring it here prevented valid orders from being created when only the admin email was configured.
+  if (!ownerEmail) return NextResponse.json({ error: 'A configuração do administrador está incompleta. Entre em contato com o suporte.' }, { status: 503 })
   if (Number(request.headers.get('content-length') || 0) > 4_300_000) return NextResponse.json({ error: 'A foto deve ter no máximo 4 MB.' }, { status: 413 })
   let photoPath: string | undefined
   try {
     const data = await request.formData()
-    const whatsapp = String(data.get('whatsapp') || '').replace(/\D/g, '')
+    const whatsapp = String(data.get('whatsapp') || '').replace(/\\D/g, '')
     const relationship = String(data.get('relationship') || '')
     const plan = String(data.get('plan') || '')
     const photo = data.get('photo')
-    if (!/^(?:55)?\d{10,11}$/.test(whatsapp) || !relationships.includes(relationship) || !Object.hasOwn(prices, plan) || !(photo instanceof File) || photo.size === 0 || photo.size > 4_000_000) return NextResponse.json({ error: 'Confira o WhatsApp, o plano e a foto (máximo de 4 MB).' }, { status: 400 })
+    if (!/^(?:55)?\\d{10,11}$/.test(whatsapp) || !relationships.includes(relationship) || !Object.hasOwn(prices, plan) || !(photo instanceof File) || photo.size === 0 || photo.size > 4_000_000) return NextResponse.json({ error: 'Confira o WhatsApp, o plano e a foto (máximo de 4 MB).' }, { status: 400 })
     const bytes = new Uint8Array(await photo.slice(0, 12).arrayBuffer())
     const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
     const png = [137, 80, 78, 71, 13, 10, 26, 10].every((b, i) => bytes[i] === b)
@@ -31,6 +33,6 @@ export async function POST(request: Request) {
   } catch (error) {
     if (photoPath) await del(photoPath).catch(() => {})
     console.error('Falha ao salvar pedido:', error)
-    return NextResponse.json({ error: 'Não foi possível salvar seu pedido. Tente novamente.' }, { status: 500 })
+    return NextResponse.json({ error: 'Não foi possível salvar seu pedido. Verifique as configurações do banco de dados e do armazenamento de fotos.' }, { status: 500 })
   }
 }
