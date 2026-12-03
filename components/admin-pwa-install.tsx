@@ -18,7 +18,7 @@ export function AdminPwaInstall() {
     const onInstalled = () => { setInstalled(true); setInstallPrompt(null); setMessage('Aplicativo instalado com sucesso!') }
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     window.addEventListener('appinstalled', onInstalled)
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).catch(() => setMessage('Não foi possível preparar a instalação. Atualize a página e tente novamente.'))
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin' }).catch(() => setMessage('Não foi possível preparar a instalação. Atualize a página e tente novamente.'))
     return () => {
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
       window.removeEventListener('appinstalled', onInstalled)
