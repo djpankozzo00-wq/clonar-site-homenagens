@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'Painel Admin',
     description: 'Acesse e gerencie os pedidos de homenagens.',
     start_url: '/admin',
-    scope: '/admin/',
+    scope: '/admin',
     display: 'standalone',
     orientation: 'portrait',
     background_color: '#faf7f0',
