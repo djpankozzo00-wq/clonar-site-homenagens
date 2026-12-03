@@ -56,3 +56,8 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px sol
 /* Impede o menu de toque longo nas imagens exibidas no site. */
 img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 img.protected-media, img.hero-image, img.how-image, .review-list img { pointer-events: none; }
+
+/* Proteção global para todas as mídias exibidas no site */
+img, video, audio { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+img { pointer-events: none; }
+video { -webkit-touch-callout: none; }
