@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { ArrowRight, Heart, ImagePlus } from 'lucide-react'
+import { buildPixPayload } from '@/lib/pix'
 
 const relationships = [
   { label: 'Minha mãe', name: 'sua mãe' },
@@ -12,10 +13,9 @@ const relationships = [
   { label: 'Meu avô ou minha avó', name: 'seu avô ou sua avó' },
   { label: 'Outro familiar ou amigo', name: 'essa pessoa especial' },
 ]
-const pixCode = '00020101021226580014BR.GOV.BCB.PIX0136a18a6815-1ab0-4e94-b20f-55d5fbb3ac9e5204000053039865802BR5918FABRICIO MANTOVANI6008MACAUBAS62070503***6304AD2D'
 const plans = [
-  { name: 'Homenagem Simples', description: 'Uma despedida linda e emocionante, com o ente querido sendo recebido por Jesus em uma cena de luz, paz e fé.', oldPrice: 'R$ 75,00', price: 'R$ 34,90', video: '/assets/simple.mp4' },
-  { name: 'Homenagem Especial', description: 'Uma linda e emocionante despedida, mostrando o ente querido sendo recebido por Jesus em uma cena de luz, paz e acolhimento. Uma forma delicada de eternizar a fé e o amor.', oldPrice: 'R$ 97,90', price: 'R$ 54,90', video: '/assets/special.mp4' },
+  { name: 'Homenagem Simples', description: 'Uma despedida linda e emocionante, com o ente querido sendo recebido por Jesus em uma cena de luz, paz e fé.', oldPrice: 'R$ 75,00', price: 'R$ 34,90', amountCents: 3490, video: '/assets/simple.mp4' },
+  { name: 'Homenagem Especial', description: 'Uma linda e emocionante despedida, mostrando o ente querido sendo recebido por Jesus em uma cena de luz, paz e acolhimento. Uma forma delicada de eternizar a fé e o amor.', oldPrice: 'R$ 97,90', price: 'R$ 54,90', amountCents: 5490, video: '/assets/special.mp4' },
 ]
 
 export function TributeFlow() {
@@ -50,6 +50,7 @@ export function TributeFlow() {
       setSaved(true)
     } catch { setError('Não foi possível enviar seu pedido. Tente novamente.') } finally { setSubmitting(false) }
   }
+  const pixCode = buildPixPayload(plan.amountCents)
   const copyPix = async () => {
     try { await navigator.clipboard.writeText(pixCode); setCopied(true) } catch { setError('Não foi possível copiar. Selecione o código abaixo e copie manualmente.') }
   }
@@ -82,7 +83,7 @@ export function TributeFlow() {
         <h2>{item.name}</h2><p>{item.description}</p>
         {index === 1 && <p className="gift"><strong>Brinde especial:</strong> Na compra da sua homenagem, você recebe uma foto digital exclusiva!</p>}
         <div className="old-price">De {item.oldPrice}</div><div className="price">Por {item.price}</div>
-        <button className="next-button plan-button" onClick={() => { setPlan(item); changeStep(3) }}>Quero Minha Homenagem</button>
+        <button className="next-button plan-button" onClick={() => { setPlan(item); setCopied(false); changeStep(3) }}>Quero Minha Homenagem</button>
       </article>)}</div>
       <div className="story"><p>Imagina a paz de saber que a pessoa que você tanto amou agora está sendo recebida com amor e carinho?</p><p>É exatamente esse sentimento que essa homenagem transmite.</p><p>Uma imagem que conforta, que traz fé e que você vai querer guardar para sempre.</p></div>
       <img className="how-image" src="/assets/how-it-works.png" alt="Como funciona: homenagem simples em 4 passos" />
@@ -93,7 +94,7 @@ export function TributeFlow() {
       <div className="eyebrow">PAGAMENTO VIA PIX</div>
       <h1 className="plans-heading">Sua homenagem especial</h1>
       <div className="payment-card"><h2>{plan.name}</h2><p>Valor da homenagem</p><div className="price">{plan.price}</div>
-        {!saved ? <form onSubmit={submitOrder}><p>Informe seu WhatsApp para entrarmos em contato e enviar sua homenagem.</p><label htmlFor="whatsapp">WhatsApp com DDD</label><input id="whatsapp" type="tel" autoComplete="tel" inputMode="tel" placeholder="(00) 00000-0000" required value={whatsapp} onChange={event => setWhatsapp(event.target.value)} /><p className="pix-note">Sua foto e seu contato serão enviados junto com o pedido.</p>{error && <p className="error" role="alert">{error}</p>}<button className="next-button" disabled={submitting}>{submitting ? 'Enviando pedido...' : 'Continuar para o Pix'}</button></form> : <><div className="notice" role="status"><strong>Pedido enviado!</strong><p>Agora copie o código e pague pelo aplicativo do seu banco. O pagamento será conferido manualmente.</p></div><label htmlFor="pix-code">Pix copia e cola</label><textarea id="pix-code" readOnly value={pixCode} rows={4} /><button className="next-button" onClick={copyPix}>{copied ? 'Código copiado!' : 'Copiar código Pix'}</button>{error && <p className="error" role="alert">{error}</p>}<p className="pix-note">O código não contém valor. Informe {plan.price} no aplicativo do banco e confira o destinatário antes de pagar.</p></>}
+        {!saved ? <form onSubmit={submitOrder}><p>Informe seu WhatsApp para entrarmos em contato e enviar sua homenagem.</p><label htmlFor="whatsapp">WhatsApp com DDD</label><input id="whatsapp" type="tel" autoComplete="tel" inputMode="tel" placeholder="(00) 00000-0000" required value={whatsapp} onChange={event => setWhatsapp(event.target.value)} /><p className="pix-note">Sua foto e seu contato serão enviados junto com o pedido.</p>{error && <p className="error" role="alert">{error}</p>}<button className="next-button" disabled={submitting}>{submitting ? 'Enviando pedido...' : 'Continuar para o Pix'}</button></form> : <><div className="notice" role="status"><strong>Pedido enviado!</strong><p>Agora copie o código e pague pelo aplicativo do seu banco. O pagamento será conferido manualmente.</p></div><label htmlFor="pix-code">Pix copia e cola</label><textarea id="pix-code" readOnly value={pixCode} rows={4} /><button className="next-button" onClick={copyPix}>{copied ? 'Código copiado!' : 'Copiar código Pix'}</button>{error && <p className="error" role="alert">{error}</p>}<p className="pix-note">O código já contém o valor de {plan.price}. Confira o valor e o destinatário no aplicativo do banco antes de pagar.</p></>}
       </div>
       {!saved && <button className="back-button full" onClick={() => changeStep(2)}>Voltar às homenagens</button>}
     </>}
