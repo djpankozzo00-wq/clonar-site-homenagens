@@ -7,7 +7,7 @@ export default function Home() {
     <>
       <SiteHeader home />
       <main className="home-main">
-        <img className="hero-image protected-media" draggable={false} onContextMenu={event => event.preventDefault()} src="/assets/hero.png" alt="Homenagem de reencontro e abraço com Jesus" />
+        <img className="hero-image protected-media" draggable={false} src="/assets/hero.png" alt="Homenagem de reencontro e abraço com Jesus" />
         <p className="hero-description">Transforme a foto de quem deixou saudade em um <strong>vídeo emocionante</strong> de homenagem.</p>
         <Link className="hero-cta" href="/homenagem"><span>COMEÇAR MINHA HOMENAGEM <Heart size={15} /></span><small>Clique aqui para começar</small></Link>
         <div className="rating">4.9 · 15.657 famílias já se emocionaram</div>
