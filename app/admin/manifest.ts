@@ -2,12 +2,12 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    id: '/admin/',
+    id: '/admin',
     name: 'Painel Administrativo — Nos Braços de Jesus',
     short_name: 'Painel Admin',
     description: 'Acesse e gerencie os pedidos de homenagens.',
-    start_url: '/admin/',
-    scope: '/admin/',
+    start_url: '/admin',
+    scope: '/admin',
     display: 'standalone',
     orientation: 'portrait',
     background_color: '#faf7f0',
