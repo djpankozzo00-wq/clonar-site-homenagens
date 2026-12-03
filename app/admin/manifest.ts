@@ -14,9 +14,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#faf7f0',
     prefer_related_applications: false,
     icons: [
-      { src: '/admin-icon.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
-      { src: '/admin-icon.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },
-      { src: '/admin-icon.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' }
+      { src: '/admin/icon-192', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/admin/icon-512', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/admin/icon-512', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
     ]
   }
 }
